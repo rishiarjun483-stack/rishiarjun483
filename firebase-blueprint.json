@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account & Preferences",
+      "description": "Authenticated user profile and synced AIRA AI assistant preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the AIRA HUD."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional user email address."
+        },
+        "selectedMode": {
+          "type": "string",
+          "enum": ["NORMAL", "GENIUS", "FRIENDLY", "JARVIS", "DEVELOPER"],
+          "description": "Active AI personality mode."
+        },
+        "voiceLanguage": {
+          "type": "string",
+          "enum": ["BILINGUAL", "ENGLISH", "HINDI"],
+          "description": "Active voice recognition and spoken response language mode."
+        },
+        "autoSpeakEnabled": {
+          "type": "boolean",
+          "description": "Whether spoken TTS replies play automatically."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account document was created (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account document was last updated (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "selectedMode",
+        "voiceLanguage",
+        "autoSpeakEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSession": {
+      "title": "Chat Session",
+      "description": "A user-owned conversation thread in AIRA AI 2.0.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the session owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title displayed in history and Recent Memory."
+        },
+        "modeName": {
+          "type": "string",
+          "enum": ["NORMAL", "GENIUS", "FRIENDLY", "JARVIS", "DEVELOPER"],
+          "description": "AI personality mode used for this session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the session was created (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the session was last updated (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "title", "modeName", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "An individual message inside a user chat session.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message owner."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Parent chat session document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Sender role."
+        },
+        "content": {
+          "type": "string",
+          "description": "Message text content."
+        },
+        "modeName": {
+          "type": "string",
+          "enum": ["NORMAL", "GENIUS", "FRIENDLY", "JARVIS", "DEVELOPER"],
+          "description": "AI mode active when this message was sent."
+        },
+        "attachmentLabel": {
+          "type": "string",
+          "description": "Optional context badge such as Vision Image or Skill name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was created (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "sessionId", "role", "content", "modeName", "createdAt"]
+    },
+    "CustomSkill": {
+      "title": "Custom AI Skill",
+      "description": "User-created reusable AI workflow template.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the skill creator."
+        },
+        "title": {
+          "type": "string",
+          "description": "Skill title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary of what the skill does."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category label for filtering."
+        },
+        "promptTemplate": {
+          "type": "string",
+          "description": "Prompt template containing optional {{input}} placeholder."
+        },
+        "inputHint": {
+          "type": "string",
+          "description": "Placeholder hint shown in the skill runner input box."
+        },
+        "modeName": {
+          "type": "string",
+          "enum": ["NORMAL", "GENIUS", "FRIENDLY", "JARVIS", "DEVELOPER"],
+          "description": "Preferred AI personality mode for running this skill."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["translate", "summarize", "code", "psychology", "mail", "auto_awesome"],
+          "description": "Icon identifier."
+        },
+        "customSkill": {
+          "type": "boolean",
+          "description": "Flag distinguishing user-created skills from bundled presets."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the skill was created (clients submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the skill was last updated (clients submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "description",
+        "category",
+        "promptTemplate",
+        "inputHint",
+        "modeName",
+        "iconKey",
+        "customSkill",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User profile and synced assistant preferences."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "User-scoped conversation threads."
+    },
+    "/users/{userId}/sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Chronological messages belonging to a chat session."
+    },
+    "/users/{userId}/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/CustomSkill" },
+      "description": "User-created custom AI skill workflows."
+    }
+  }
+}

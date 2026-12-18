@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">AIRA AI 2.0</string>
+    <string name="brand_title">AIRA AI 2.0</string>
+    <string name="brand_subtitle">NEURAL VOICE &amp; VISION MATRIX</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_vision">Vision</string>
+    <string name="nav_skills">Skills</string>
+
+    <string name="orb_idle_hint">Tap the orb to speak in Hindi or English</string>
+    <string name="orb_listening_hint">Listening… speak naturally</string>
+    <string name="orb_thinking_hint">Synthesizing response…</string>
+    <string name="orb_speaking_hint">Speaking… tap orb to stop</string>
+    <string name="orb_cd">AIRA AI interactive glowing orb</string>
+
+    <string name="voice_auto_speak">Auto-Speak</string>
+    <string name="voice_mic_cd">Start voice input</string>
+    <string name="voice_stop_cd">Stop voice or playback</string>
+    <string name="voice_permission_needed">Microphone permission is required for live Hindi and English voice input.</string>
+    <string name="voice_unavailable">Speech recognition is not available on this device.</string>
+
+    <string name="chat_input_placeholder">Ask AIRA anything in English or हिंदी…</string>
+    <string name="chat_new_session">New Chat</string>
+    <string name="chat_history_title">Saved Conversations</string>
+    <string name="chat_empty_title">Start a Neural Thread</string>
+    <string name="chat_empty_subtitle">Choose a personality mode above and type or speak to begin.</string>
+    <string name="chat_send_cd">Send message</string>
+    <string name="chat_copy_cd">Copy message</string>
+    <string name="chat_speak_cd">Read message aloud</string>
+    <string name="chat_history_cd">Open conversation history</string>
+    <string name="chat_delete_cd">Delete conversation</string>
+
+    <string name="vision_title">AIRA Vision</string>
+    <string name="vision_subtitle">Analyze scenes, documents, and code via Camera or Gallery</string>
+    <string name="vision_take_photo">Camera</string>
+    <string name="vision_pick_photo">Gallery</string>
+    <string name="vision_capture_now">Capture</string>
+    <string name="vision_close_camera">Close Camera</string>
+    <string name="vision_prompt_hint">Ask anything about this image…</string>
+    <string name="vision_analyze">Analyze Image</string>
+    <string name="vision_continue_chat">Continue in Chat</string>
+    <string name="vision_camera_permission_needed">Camera permission is needed for live capture. You can still pick images from Gallery.</string>
+    <string name="vision_empty_title">No Visual Input Selected</string>
+    <string name="vision_empty_subtitle">Capture with your camera or pick a photo to unlock instant multimodal AI analysis.</string>
+
+    <string name="skills_title">Neural Skills</string>
+    <string name="skills_subtitle">Run specialized AI workflows or craft your own</string>
+    <string name="skills_create">New Skill</string>
+    <string name="skills_run">Run Skill</string>
+    <string name="skills_save">Save Skill</string>
+    <string name="skills_cancel">Cancel</string>
+    <string name="skills_delete_cd">Delete custom skill</string>
+    <string name="skills_edit_cd">Edit custom skill</string>
+
+    <string name="action_retry">Retry</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_grant_permission">Grant</string>
+
+    <string name="auth_welcome_title">Sign in to AIRA AI 2.0</string>
+    <string name="auth_welcome_subtitle">Sync your conversations, custom skills, personality modes, and voice preferences across devices.</string>
+    <string name="auth_google_button">Sign in with Google</string>
+    <string name="auth_signing_in">Authenticating neural link…</string>
+    <string name="auth_sign_out">Sign Out</string>
+    <string name="auth_sign_out_cd">Account and sign out</string>
+    <string name="auth_sign_out_confirm_title">Disconnect Session?</string>
+    <string name="auth_sign_out_confirm_body">Your conversations and custom skills remain safely synced to your Google account.</string>
+</resources>

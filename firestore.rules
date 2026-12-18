@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMode(mode) {
+      return mode is string && mode in ['NORMAL', 'GENIUS', 'FRIENDLY', 'JARVIS', 'DEVELOPER'];
+    }
+
+    function isValidVoiceLanguage(lang) {
+      return lang is string && lang in ['BILINGUAL', 'ENGLISH', 'HINDI'];
+    }
+
+    function isValidIconKey(key) {
+      return key is string && key in ['translate', 'summarize', 'code', 'psychology', 'mail', 'auto_awesome'];
+    }
+
+    function isValidUserAccount(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+             isValidMode(data.selectedMode) &&
+             isValidVoiceLanguage(data.voiceLanguage) &&
+             data.autoSpeakEnabled is bool;
+    }
+
+    function isValidChatSession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             isValidMode(data.modeName);
+    }
+
+    function isValidChatMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 128 &&
+             data.role is string && data.role in ['user', 'model'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 32000 &&
+             isValidMode(data.modeName) &&
+             (!('attachmentLabel' in data) || (data.attachmentLabel is string && data.attachmentLabel.size() <= 80));
+    }
+
+    function isValidCustomSkill(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 300 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.promptTemplate is string && data.promptTemplate.size() >= 1 && data.promptTemplate.size() <= 4000 &&
+             data.inputHint is string && data.inputHint.size() >= 1 && data.inputHint.size() <= 120 &&
+             isValidMode(data.modeName) &&
+             isValidIconKey(data.iconKey) &&
+             data.customSkill is bool &&
+             data.customSkill == true;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'selectedMode', 'voiceLanguage', 'autoSpeakEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'selectedMode', 'voiceLanguage', 'autoSpeakEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserAccount(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserAccount(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'selectedMode', 'voiceLanguage', 'autoSpeakEnabled', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(sessionId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'modeName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'modeName', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidChatSession(incoming());
+
+        allow update: if isValidId(userId) &&
+                         isValidId(sessionId) &&
+                         isOwner(userId) &&
+                         isValidChatSession(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'modeName', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) && isValidId(sessionId) && isValidId(messageId) && isOwner(userId);
+          allow list: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+
+          allow create: if isValidId(userId) &&
+                           isValidId(sessionId) &&
+                           isValidId(messageId) &&
+                           isOwner(userId) &&
+                           incoming().userId == request.auth.uid &&
+                           incoming().sessionId == sessionId &&
+                           incoming().keys().hasAll(['userId', 'sessionId', 'role', 'content', 'modeName', 'createdAt']) &&
+                           incoming().keys().hasOnly(['userId', 'sessionId', 'role', 'content', 'modeName', 'attachmentLabel', 'createdAt']) &&
+                           incoming().createdAt is timestamp &&
+                           incoming().createdAt <= request.time &&
+                           isValidChatMessage(incoming()) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/sessions/$(sessionId));
+
+          allow update: if false;
+
+          allow delete: if isValidId(userId) && isValidId(sessionId) && isValidId(messageId) && isOwner(userId);
+        }
+      }
+
+      match /skills/{skillId} {
+        allow get: if isValidId(userId) && isValidId(skillId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(skillId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'description', 'category', 'promptTemplate', 'inputHint', 'modeName', 'iconKey', 'customSkill', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'description', 'category', 'promptTemplate', 'inputHint', 'modeName', 'iconKey', 'customSkill', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidCustomSkill(incoming());
+
+        allow update: if isValidId(userId) &&
+                         isValidId(skillId) &&
+                         isOwner(userId) &&
+                         isValidCustomSkill(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'promptTemplate', 'inputHint', 'modeName', 'iconKey', 'customSkill', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(skillId) && isOwner(userId);
+      }
+    }
+  }
+}

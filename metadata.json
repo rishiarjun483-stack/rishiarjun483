@@ -1,0 +1,6 @@
+{
+  "name": "AIRA AI 2.0",
+  "description": "Futuristic glassmorphic AI assistant with glowing animated orb, 5 personality modes, live Hindi/English voice conversation, streaming chat, multimodal vision, and custom skills.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
